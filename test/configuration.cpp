@@ -79,14 +79,14 @@ BC_AUTO_TEST_CASE(configuration__initialize__mainnet__success_peer_identifier_ma
 {
     node::configuration instance(chain::selection::mainnet);
     BC_REQUIRE(!instance.initialize());
-    BC_REQUIRE_EQUAL(instance.network.p2ps.identifier, 0xd9b4bef9_u32);
+    BC_REQUIRE_EQUAL(instance.network.p2ps.identifier, 0xd4b4bef9_u32);
 }
 
 BC_AUTO_TEST_CASE(configuration__initialize__signet__success_peer_identifier_signet_magic)
 {
     node::configuration instance(chain::selection::signet);
     BC_REQUIRE(!instance.initialize());
-    BC_REQUIRE_EQUAL(instance.network.p2ps.identifier, 0x40cf030a_u32);
+    BC_REQUIRE_EQUAL(instance.network.p2ps.identifier, 0x7696b422_u32);
 }
 
 BC_AUTO_TEST_CASE(configuration__initialize__custom_signet__success_peer_identifier_challenge_magic)

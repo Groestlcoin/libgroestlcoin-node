@@ -475,7 +475,7 @@ static const chain::transaction simple_send
 static bool stored_scan(node::query& query) NOEXCEPT
 {
     const auto& block1 = p2p_compact_setup_fixture::block1();
-    const database::context context1{ 0, 1, 1231006505 };
+    const database::context context1{ 0, 1, 1395342829 };
     const auto work1 = block1.header().proof() * 2u;
     return query.set(block1, context1, work1, false, false)
         && query.push_confirmed(1, true)

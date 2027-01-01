@@ -35,7 +35,7 @@ static compact_block shortened(const chain::block& block)
 {
     const auto key = chain::short_id::to_key(block.header(), 42);
     const auto& coinbase = *block.transactions_ptr()->front();
-    const auto hash = bitcoin_hash(coinbase.to_data(true));
+    const auto hash = sha256_hash(coinbase.to_data(true));
     const auto integer = chain::short_id::to_id(key, hash);
     const auto id = chain::short_id::to_mini(integer);
     return { block.header_ptr(), 42, { id }, {} };

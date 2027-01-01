@@ -2,13 +2,13 @@
 setlocal EnableDelayedExpansion
 setlocal EnableExtensions
 REM ###########################################################################
-REM #  Copyright (c) 2014-2027 libbitcoin-node developers (see COPYING).
+REM #  Copyright (c) 2014-2027 libgroestlcoin-node developers (see COPYING).
 REM #
 REM #         GENERATED SOURCE CODE, DO NOT EDIT EXCEPT EXPERIMENTALLY
 REM #
 REM ###########################################################################
 
-REM Script managing the build of libbitcoin-node.
+REM Script managing the build of libgroestlcoin-node.
 REM
 REM Script options:
 REM --enable-shani              Add Intel SHA Extensions (implies AES-NI) via compilation options.
@@ -52,28 +52,28 @@ if "!NUGET_EXE!" == "" (
 )
 
 if "!libbitcoin_system_OWNER!" == "" (
-    set "libbitcoin_system_OWNER=libbitcoin"
+    set "libbitcoin_system_OWNER=Groestlcoin"
 )
 if "!libbitcoin_system_TAG!" == "" (
     set "libbitcoin_system_TAG=master"
 )
 
 if "!libbitcoin_database_OWNER!" == "" (
-    set "libbitcoin_database_OWNER=libbitcoin"
+    set "libbitcoin_database_OWNER=Groestlcoin"
 )
 if "!libbitcoin_database_TAG!" == "" (
     set "libbitcoin_database_TAG=master"
 )
 
 if "!libbitcoin_network_OWNER!" == "" (
-    set "libbitcoin_network_OWNER=libbitcoin"
+    set "libbitcoin_network_OWNER=Groestlcoin"
 )
 if "!libbitcoin_network_TAG!" == "" (
     set "libbitcoin_network_TAG=master"
 )
 
 if "!libbitcoin_node_OWNER!" == "" (
-    set "libbitcoin_node_OWNER=libbitcoin"
+    set "libbitcoin_node_OWNER=Groestlcoin"
 )
 if "!libbitcoin_node_TAG!" == "" (
     set "libbitcoin_node_TAG=master"
@@ -200,34 +200,34 @@ if "!libbitcoin_node_TAG!" == "" (
         exit /b %ERRORLEVEL%
     )
 
-    call :source_github "!libbitcoin_system_OWNER!" "libbitcoin-system" "!libbitcoin_system_TAG!"
+    call :source_github "!libbitcoin_system_OWNER!" "libgroestlcoin-system" "!libbitcoin_system_TAG!"
     if %ERRORLEVEL% neq 0 (
         exit /b %ERRORLEVEL%
     )
-    call :build_msbuild "libbitcoin-system" "builds\msvc\%proj_version%" "libbitcoin-system" "!REMAPPED_PARAMS!"
-    if %ERRORLEVEL% neq 0 (
-        exit /b %ERRORLEVEL%
-    )
-
-    call :source_github "!libbitcoin_database_OWNER!" "libbitcoin-database" "!libbitcoin_database_TAG!"
-    if %ERRORLEVEL% neq 0 (
-        exit /b %ERRORLEVEL%
-    )
-    call :build_msbuild "libbitcoin-database" "builds\msvc\%proj_version%" "libbitcoin-database" "!REMAPPED_PARAMS!"
+    call :build_msbuild "libgroestlcoin-system" "builds\msvc\%proj_version%" "libbitcoin-system" "!REMAPPED_PARAMS!"
     if %ERRORLEVEL% neq 0 (
         exit /b %ERRORLEVEL%
     )
 
-    call :source_github "!libbitcoin_network_OWNER!" "libbitcoin-network" "!libbitcoin_network_TAG!"
+    call :source_github "!libbitcoin_database_OWNER!" "libgroestlcoin-database" "!libbitcoin_database_TAG!"
     if %ERRORLEVEL% neq 0 (
         exit /b %ERRORLEVEL%
     )
-    call :build_msbuild "libbitcoin-network" "builds\msvc\%proj_version%" "libbitcoin-network" "!REMAPPED_PARAMS!"
+    call :build_msbuild "libgroestlcoin-database" "builds\msvc\%proj_version%" "libbitcoin-database" "!REMAPPED_PARAMS!"
     if %ERRORLEVEL% neq 0 (
         exit /b %ERRORLEVEL%
     )
 
-    call :source_github "!libbitcoin_node_OWNER!" "libbitcoin-node" "!libbitcoin_node_TAG!"
+    call :source_github "!libbitcoin_network_OWNER!" "libgroestlcoin-network" "!libbitcoin_network_TAG!"
+    if %ERRORLEVEL% neq 0 (
+        exit /b %ERRORLEVEL%
+    )
+    call :build_msbuild "libgroestlcoin-network" "builds\msvc\%proj_version%" "libbitcoin-network" "!REMAPPED_PARAMS!"
+    if %ERRORLEVEL% neq 0 (
+        exit /b %ERRORLEVEL%
+    )
+
+    call :source_github "!libbitcoin_node_OWNER!" "libgroestlcoin-node" "!libbitcoin_node_TAG!"
     if %ERRORLEVEL% neq 0 (
         exit /b %ERRORLEVEL%
     )
@@ -236,7 +236,7 @@ if "!libbitcoin_node_TAG!" == "" (
     if not "!BUILD_SKIP_TESTS!" == "yes" (
         set "TARGETS=!TARGETS!;libbitcoin-node-test"
     )
-    call :build_msbuild "libbitcoin-node" "builds\msvc\%proj_version%" "!TARGETS:~1!" "!REMAPPED_PARAMS!"
+    call :build_msbuild "libgroestlcoin-node" "builds\msvc\%proj_version%" "!TARGETS:~1!" "!REMAPPED_PARAMS!"
     if %ERRORLEVEL% neq 0 (
         exit /b %ERRORLEVEL%
     )
@@ -519,15 +519,23 @@ if "!libbitcoin_node_TAG!" == "" (
         exit /b %ERRORLEVEL%
     )
 
-    call :nuget_restore "%PROJECT%"
+    set "SOLUTION="
+    for %%F in (*.sln) do if "!SOLUTION!" == "" set "SOLUTION=%%~nF"
+    if "!SOLUTION!" == "" (
+        call :msg_error "No solution found in '!CD!'."
+        call :pop_directory
+        exit /b 1
+    )
+
+    call :nuget_restore "!SOLUTION!"
     if %ERRORLEVEL% neq 0 (
         exit /b %ERRORLEVEL%
     )
 
-    !MSBUILD_EXE! /verbosity:!MSBUILD_VERBOSE! !SYMBOLS_ARG!!COMPILER_ARG!!TOOLS_ARG!/p:Platform=!BUILD_PLATFORM! /p:Configuration=!BUILD_CONFIG! %TARGET_ARG% %PROJECT%.sln /p:PreBuildEventUseInBuild=false /p:PostBuildEventUseInBuild=false !UNHANDLED_ARGS! !ADDITIONAL_PARAMS!
+    !MSBUILD_EXE! /verbosity:!MSBUILD_VERBOSE! !SYMBOLS_ARG!!COMPILER_ARG!!TOOLS_ARG!/p:Platform=!BUILD_PLATFORM! /p:Configuration=!BUILD_CONFIG! %TARGET_ARG% !SOLUTION!.sln /p:PreBuildEventUseInBuild=false /p:PostBuildEventUseInBuild=false !UNHANDLED_ARGS! !ADDITIONAL_PARAMS!
 
     if %ERRORLEVEL% neq 0 (
-        call :msg_error "!MSBUILD_EXE! /verbosity:!MSBUILD_VERBOSE! !SYMBOLS_ARG!!COMPILER_ARG!!TOOLS_ARG!/p:Platform=!BUILD_PLATFORM! /p:Configuration=!BUILD_CONFIG! %TARGET_ARG% %PROJECT%.sln /p:PreBuildEventUseInBuild=false /p:PostBuildEventUseInBuild=false !UNHANDLED_ARGS! !ADDITIONAL_PARAMS!"
+        call :msg_error "!MSBUILD_EXE! /verbosity:!MSBUILD_VERBOSE! !SYMBOLS_ARG!!COMPILER_ARG!!TOOLS_ARG!/p:Platform=!BUILD_PLATFORM! /p:Configuration=!BUILD_CONFIG! %TARGET_ARG% !SOLUTION!.sln /p:PreBuildEventUseInBuild=false /p:PostBuildEventUseInBuild=false !UNHANDLED_ARGS! !ADDITIONAL_PARAMS!"
         call :pop_directory
         exit /b 1
     )
@@ -582,7 +590,7 @@ if "!libbitcoin_node_TAG!" == "" (
     exit /b %ERRORLEVEL%
 
 :help
-    call :msg "Script managing the build of libbitcoin-node."
+    call :msg "Script managing the build of libgroestlcoin-node."
     call :msg ""
     call :msg "Script options:"
     call :msg "--enable-shani              Add Intel SHA Extensions (implies AES-NI) via compilation options."

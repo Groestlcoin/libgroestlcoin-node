@@ -28,8 +28,8 @@
 
 BC_PUSH_WARNING(NO_THROW_IN_NOEXCEPT)
 
-static const uint32_t genesis_time = 1231006505;
-static const uint32_t difficulty_one = 0x1d00ffff;
+static const uint32_t genesis_time = 1395342829;
+static const uint32_t difficulty_one = 0x1e0fffff;
 static const auto await_limit = std::chrono::seconds(10);
 
 static const system::settings& mainnet() NOEXCEPT
@@ -52,26 +52,26 @@ static system::chain::header::cptr make(const system::hash_digest& previous,
         system::null_hash, timestamp, difficulty_one, nonce);
 }
 
-// Mainnet block 1 header.
+// GRS mainnet block 1 header.
 static system::chain::header::cptr block1()
 {
     const auto data = system::base16_chunk
     (
-        "010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d61900"
-        "00000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e8"
-        "57233e0e61bc6649ffff001d01e36299"
+        "700000002390633b70f062cb3a3d6814b67e29a80d9d7581db0bcc494d597c92"
+        "c50a000062b653e3b510d951a3b7b7b3424fe8620ac5939eba65307ffd28352b"
+        "84b572cff7922d53ffff0f1e0000649c"
     );
     return std::make_shared<const system::chain::header>(data);
 }
 
-// Mainnet block 2 header.
+// GRS mainnet block 2 header.
 static system::chain::header::cptr block2()
 {
     const auto data = system::base16_chunk
     (
-        "010000004860eb18bf1b1620e37e9490fc8a427514416fd75159ab86688e9a83"
-        "00000000d5fdcc541e25de1c7a5addedf24858b8bb665c9f36ef744ee42c3160"
-        "22c90f9bb0bc6649ffff001d08d2bd61"
+        "70000000e9b29ca81dbc33de0abf9fdd8f2ff1cb761d6e341f1bdafda31920d5"
+        "73090000c56993ee66176e5a88724aff108fe8ce970203db52d2bf59264f315a"
+        "e0e53e81f8922d53ffff0f1eaab042f5"
     );
     return std::make_shared<const system::chain::header>(data);
 }
@@ -470,7 +470,7 @@ struct chaser_header_window_setup_fixture
     chaser_header_window_setup_fixture()
       : chaser_header_setup_fixture([](configuration& config)
         {
-            config.node.currency_window_minutes = 10;
+            config.node.currency_window_minutes = 1;
         })
     {
     }
@@ -522,6 +522,8 @@ struct chaser_header_fork_setup_fixture
         {
             config.bitcoin.forks.bip90 = true;
             config.bitcoin.bip90_bip34_height = 1;
+            // Above the version of the GRS mainnet block 1 fixture.
+            config.bitcoin.bip34_version = add1(block1()->version());
         })
     {
     }
@@ -842,7 +844,7 @@ BC_FIXTURE_TEST_CASE(chaser_header__organize_proven__current_reorganization__bum
 
 BC_FIXTURE_TEST_CASE(chaser_header__organize_proven__fork_activation__candidate, chaser_header_fork_setup_fixture)
 {
-    const auto a1 = make(genesis_hash(), 1, config_.bitcoin.bip16_activation_time, config_.bitcoin.bip34_version);
+    const auto a1 = make(genesis_hash(), 1, add1(genesis_time), config_.bitcoin.bip34_version);
     const auto result = organize(a1, false);
     BC_REQUIRE_EQUAL(result.first, error::success);
     BC_REQUIRE_EQUAL(result.second, 1u);

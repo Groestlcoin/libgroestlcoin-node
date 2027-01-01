@@ -408,7 +408,7 @@ bool protocol_header_in_70014::handle_receive_compact_transactions(
 
         // TODO: use fast streaming hash to avoid allocation.
         const auto tx_hash = tx->is_coinbase() ?
-            bitcoin_hash(tx->to_data(true)) : tx->get_hash(true);
+            sha256_hash(tx->to_data(true)) : tx->get_hash(true);
 
         if (chain::short_id::to_id(block.key, tx_hash) !=
             block.short_ids.at(position))
